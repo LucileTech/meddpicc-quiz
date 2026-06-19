@@ -1,69 +1,78 @@
 # MEDDPICC Quiz — Sentry Sales
 
-Quiz interactif pour mémoriser la méthode MEDDPICC, avec design Sentry et monitoring d'erreurs Sentry.
+An interactive quiz to learn and memorize the MEDDPICC sales methodology, built with a Sentry-inspired design and Sentry error monitoring.
 
 ---
 
-## 1. Connecter Sentry (DSN)
+## What is this game?
 
-1. Va sur [sentry.io](https://sentry.io) → **New Project** → choisis **Browser JavaScript**
-2. Copie le **DSN** (format : `https://xxxxxx@oXXX.ingest.sentry.io/YYYY`)
-3. Ouvre `index.html` dans VSCode et remplace cette ligne :
+It's a simple, single-page web quiz. Here's how it works:
+
+1. **Start screen** — You see the 8 MEDDPICC concepts (Metrics, Economic Buyer, Decision Criteria, Decision Process, Paper Process, Identify Pain, Champion, Competition). Click **Start the quiz** to begin.
+2. **Answer questions** — You go through **16 multiple-choice questions**, one per screen. There's one question covering each letter of MEDDPICC.
+3. **Immediate feedback** — As soon as you pick an answer, you find out whether it was right or wrong, and your live score updates at the top.
+4. **Final score** — At the end you get a percentage score, a result message, and a breakdown of how you did.
+
+The whole app lives in a single `index.html` file (HTML + CSS + JavaScript), so there's nothing to install to play it.
+
+---
+
+## How to play
+
+Just open `index.html` in your browser, or use VSCode's **Live Server** extension (`ritwickdey.LiveServer`): right-click `index.html` → **Open with Live Server**.
+
+---
+
+## 1. Connect Sentry (DSN)
+
+1. Go to [sentry.io](https://sentry.io) → **New Project** → choose **Browser JavaScript**
+2. Copy the **DSN** (format: `https://xxxxxx@oXXX.ingest.sentry.io/YYYY`)
+3. Open `index.html` in VSCode and replace this line:
    ```js
    dsn: "REMPLACE_PAR_TON_DSN_SENTRY",
    ```
-   par ton DSN :
+   with your DSN:
    ```js
-   dsn: "https://ton-dsn@o123.ingest.sentry.io/456",
+   dsn: "https://your-dsn@o123.ingest.sentry.io/456",
    ```
 
 ---
 
-## 2. Push sur GitHub
+## 2. Push to GitHub
 
-Dans ton terminal, depuis le dossier où est `index.html` :
+In your terminal, from the folder containing `index.html`:
 
 ```bash
-# Init le repo
+# Initialize the repo
 git init
 git add .
-git commit -m "feat: MEDDPICC quiz avec design Sentry"
+git commit -m "feat: MEDDPICC quiz with Sentry design"
 
-# Crée un repo sur github.com, puis :
-git remote add origin https://github.com/TON-USERNAME/meddpicc-quiz.git
+# Create a repo on github.com, then:
+git remote add origin https://github.com/YOUR-USERNAME/meddpicc-quiz.git
 git branch -M main
 git push -u origin main
 ```
 
 ---
 
-## 3. Ouvrir dans VSCode
-
-```bash
-code .
-```
-
-Pour voir le rendu directement dans VSCode, installe l'extension **Live Server** (ritwickdey.LiveServer), puis clique droit sur `index.html` → **Open with Live Server**.
-
----
-
-## Structure du projet
+## Project structure
 
 ```
 meddpicc-quiz/
-└── index.html    # App complète (HTML + CSS + JS en un fichier)
+├── index.html    # Full app (HTML + CSS + JS in one file)
 └── README.md
 ```
 
 ---
 
-## Ce qui est intégré dans Sentry
+## What's tracked in Sentry
 
-| Event | Ce qui est envoyé |
+| Event | What gets sent |
 |---|---|
-| Démarrage du quiz | Breadcrumb `quiz started` |
-| Chaque réponse | Breadcrumb avec Q, réponse choisie, correct/faux |
-| Fin du quiz | `captureMessage` avec le score final |
-| Erreurs JS | Capture automatique de toutes les exceptions |
+| Quiz start | Breadcrumb `quiz started` |
+| Each answer | Breadcrumb with the question, chosen answer, and correct/wrong |
+| Quiz end | `captureMessage` with the final score |
+| JS errors | Automatic capture of all exceptions |
 
-Les events apparaissent dans **Sentry → Issues** et **Performance**.
+Events show up in **Sentry → Issues** and **Performance**.

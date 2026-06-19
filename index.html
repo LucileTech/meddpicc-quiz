@@ -7,7 +7,7 @@
 
   <!-- Sentry SDK -->
   <script
-    src="https://browser.sentry-cdn.com/7.99.0/bundle.min.js"
+    src="https://js.sentry-cdn.com/189b5cc9723faf24cd48e9adc5c51efa.min.js"
     crossorigin="anonymous"
   ></script>
 
@@ -552,18 +552,7 @@
   </div>
 
 <script>
-/* ── Sentry Init ─────────────────────────────────────────────── */
-if (window.Sentry) {
-  Sentry.init({
-    dsn: "REPLACE_WITH_YOUR_SENTRY_DSN", // 👈 paste your DSN here
-    release: "meddpicc-quiz@1.0.0",
-    environment: "production",
-    tracesSampleRate: 1.0,
-    integrations: [
-      new Sentry.BrowserTracing(),
-    ],
-  });
-}
+
 
 /* ── Data ────────────────────────────────────────────────────── */
 const LETTERS = [
