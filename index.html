@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDDPICC Quiz — Sentry Sales</title>
+
+  <!-- Sentry SDK -->
+  <script
+    src="https://browser.sentry-cdn.com/7.99.0/bundle.min.js"
+    crossorigin="anonymous"
+  ></script>
+
+  <style>
+    /* ── Sentry Design Tokens ─────────────────────────────────── */
+    :root {
+      --bg:          #1A1127;
+      --surface:     #261D38;
+      --surface-2:   #2F2447;
+      --border:      #3D3056;
+      --purple:      #6C5FC7;
+      --purple-light:#A18AEA;
+      --purple-hover:#7D70D4;
+      --green:       #2BA22B;
+      --red:         #F55459;
+      --text:        #EBE6FF;
+      --text-muted:  #9A91B8;
+      --radius:      12px;
+      --font:        "Rubik", "Inter", system-ui, sans-serif;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px 64px;
+    }
+
+    /* ── Header ─────────────────────────────────────────────── */
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+
+    .sentry-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .sentry-logo svg { width: 32px; height: 32px; }
+
+    header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--purple-light) 0%, #C8B8FF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 14px;
+      text-align: center;
+    }
+
+    /* ── Progress bar ───────────────────────────────────────── */
+    .progress-wrap {
+      width: 100%;
+      max-width: 640px;
+      margin-bottom: 24px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--purple);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    /* ── MEDDPICC letter strip ──────────────────────────────── */
+    .letter-strip {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .letter-chip {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      transition: all 0.3s;
+      cursor: default;
+    }
+
+    .letter-chip span {
+      font-size: 9px;
+      font-weight: 400;
+      margin-top: 2px;
+      color: var(--text-muted);
+    }
+
+    .letter-chip.active {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: white;
+    }
+
+    .letter-chip.active span { color: rgba(255,255,255,0.75); }
+
+    .letter-chip.done {
+      background: var(--surface-2);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* ── Card ───────────────────────────────────────────────── */
+    .card {
+      width: 100%;
+      max-width: 640px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(108, 95, 199, 0.15);
+      border: 1px solid rgba(108, 95, 199, 0.3);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--purple-light);
+      margin-bottom: 16px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .question-text {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 28px;
+      color: var(--text);
+    }
+
+    /* ── Options ────────────────────────────────────────────── */
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 15px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: left;
+      font-family: var(--font);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .option:hover:not(:disabled) {
+      border-color: var(--purple);
+      background: rgba(108, 95, 199, 0.08);
+    }
+
+    .option:disabled { cursor: default; }
+
+    .option.correct {
+      border-color: var(--green);
+      background: rgba(43, 162, 43, 0.12);
+      color: #7EE67E;
+    }
+
+    .option.wrong {
+      border-color: var(--red);
+      background: rgba(245, 84, 89, 0.1);
+      color: #FF8A8D;
+    }
+
+    .option .opt-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    /* ── Feedback ───────────────────────────────────────────── */
+    .feedback {
+      margin-top: 20px;
+      padding: 14px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.correct-fb { background: rgba(43,162,43,0.1); border: 1px solid rgba(43,162,43,0.3); color: #7EE67E; }
+    .feedback.wrong-fb   { background: rgba(245,84,89,0.08); border: 1px solid rgba(245,84,89,0.25); color: #FF8A8D; }
+
+    /* ── Next button ────────────────────────────────────────── */
+    .btn-next {
+      margin-top: 24px;
+      width: 100%;
+      padding: 14px;
+      background: var(--purple);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: background 0.18s;
+      display: none;
+    }
+
+    .btn-next.show { display: block; }
+    .btn-next:hover { background: var(--purple-hover); }
+
+    /* ── Score screen ───────────────────────────────────────── */
+    #score-screen {
+      display: none;
+      width: 100%;
+      max-width: 640px;
+      text-align: center;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: conic-gradient(var(--purple) calc(var(--pct) * 1%), var(--surface-2) 0%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      position: relative;
+    }
+
+    .score-circle::after {
+      content: '';
+      position: absolute;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: var(--surface);
+    }
+
+    .score-number {
+      position: relative;
+      z-index: 1;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--purple-light);
+    }
+
+    .score-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .score-subtitle {
+      color: var(--text-muted);
+      margin-bottom: 32px;
+      font-size: 15px;
+    }
+
+    .score-breakdown {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+
+    .score-breakdown h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 16px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .breakdown-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: var(--purple);
+      color: white;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .breakdown-label { flex: 1; color: var(--text); }
+
+    .breakdown-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    .dot.correct { background: var(--green); }
+    .dot.wrong   { background: var(--red); }
+    .dot.skip    { background: var(--border); }
+
+    .btn-restart {
+      width: 100%;
+      padding: 14px;
+      background: var(--purple);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: background 0.18s;
+    }
+
+    .btn-restart:hover { background: var(--purple-hover); }
+
+    /* ── Start screen ───────────────────────────────────────── */
+    #start-screen {
+      width: 100%;
+      max-width: 640px;
+      text-align: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .start-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 32px;
+      margin-bottom: 20px;
+    }
+
+    .meddpicc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 28px 0;
+    }
+
+    .meddpicc-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .meddpicc-item .big-letter {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--purple-light);
+    }
+
+    .meddpicc-item .concept {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .btn-start {
+      width: 100%;
+      padding: 16px;
+      background: var(--purple);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: background 0.18s;
+    }
+
+    .btn-start:hover { background: var(--purple-hover); }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="sentry-logo">
+      <!-- Sentry wordmark SVG -->
+      <svg viewBox="0 0 72 66" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M29.9 3.2a5.3 5.3 0 0 1 9.2 0L65 48.8a5.3 5.3 0 0 1-4.6 7.9H51v-4.2h9.4L36 8.2 18.4 40H28v-7.4h4.2V52H11.6a5.3 5.3 0 0 1-4.6-7.9L29.9 3.2Z" fill="#6C5FC7"/>
+        <path d="M20.5 45.8h-4.1a20.4 20.4 0 0 1 20.3-20.3v4.2a16.2 16.2 0 0 0-16.2 16Z" fill="#6C5FC7"/>
+        <path d="M28.2 45.8h-4.1a12.7 12.7 0 0 1 12.6-12.6v4.2a8.5 8.5 0 0 0-8.5 8.4Z" fill="#6C5FC7"/>
+      </svg>
+      Sentry Sales
+    </div>
+    <h1>Master MEDDPICC</h1>
+    <p>Interactive quiz to anchor the deal qualification method</p>
+  </header>
+
+  <!-- Start Screen -->
+  <div id="start-screen">
+    <div class="start-card">
+      <p style="color:var(--text-muted);font-size:14px;margin-bottom:4px;">THE METHOD</p>
+      <h2 style="font-size:22px;margin-bottom:4px;">MEDDPICC</h2>
+      <p style="color:var(--text-muted);font-size:14px;margin-bottom:0;">8 criteria to qualify and close your deals</p>
+
+      <div class="meddpicc-grid">
+        <div class="meddpicc-item"><span class="big-letter">M</span><span class="concept">Metrics</span></div>
+        <div class="meddpicc-item"><span class="big-letter">E</span><span class="concept">Economic Buyer</span></div>
+        <div class="meddpicc-item"><span class="big-letter">D</span><span class="concept">Decision Criteria</span></div>
+        <div class="meddpicc-item"><span class="big-letter">D</span><span class="concept">Decision Process</span></div>
+        <div class="meddpicc-item"><span class="big-letter">P</span><span class="concept">Paper Process</span></div>
+        <div class="meddpicc-item"><span class="big-letter">I</span><span class="concept">Identify Pain</span></div>
+        <div class="meddpicc-item"><span class="big-letter">C</span><span class="concept">Champion</span></div>
+        <div class="meddpicc-item"><span class="big-letter">C</span><span class="concept">Competition</span></div>
+      </div>
+
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:28px;line-height:1.6;">
+        16 questions covering each letter. Test your knowledge, get immediate feedback, and track your progress.
+      </p>
+
+      <button class="btn-start" onclick="startQuiz()">Start the quiz →</button>
+    </div>
+  </div>
+
+  <!-- Quiz Screen -->
+  <div id="quiz-screen" style="display:none;width:100%;max-width:640px;">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="q-counter">Question 1 / 16</span>
+        <span id="score-live">Score: 0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="letter-strip" id="letter-strip"></div>
+
+    <div class="card" id="quiz-card">
+      <div class="card-tag" id="card-tag">M — Metrics</div>
+      <p class="question-text" id="question-text"></p>
+      <div class="options" id="options-container"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Next question →</button>
+    </div>
+  </div>
+
+  <!-- Score Screen -->
+  <div id="score-screen">
+    <div class="score-circle" id="score-circle">
+      <span class="score-number" id="score-number">0%</span>
+    </div>
+    <h2 class="score-title" id="score-title">Result</h2>
+    <p class="score-subtitle" id="score-subtitle"></p>
+
+    <div class="score-breakdown" id="breakdown"></div>
+
+    <button class="btn-restart" onclick="restart()">Restart the quiz</button>
+  </div>
+
+<script>
+/* ── Sentry Init ─────────────────────────────────────────────── */
+if (window.Sentry) {
+  Sentry.init({
+    dsn: "REPLACE_WITH_YOUR_SENTRY_DSN", // 👈 paste your DSN here
+    release: "meddpicc-quiz@1.0.0",
+    environment: "production",
+    tracesSampleRate: 1.0,
+    integrations: [
+      new Sentry.BrowserTracing(),
+    ],
+  });
+}
+
+/* ── Data ────────────────────────────────────────────────────── */
+const LETTERS = [
+  { letter: "M", label: "Metrics" },
+  { letter: "E", label: "Econ. Buyer" },
+  { letter: "D", label: "Decision Criteria" },
+  { letter: "D", label: "Decision Process" },
+  { letter: "P", label: "Paper Process" },
+  { letter: "I", label: "Pain" },
+  { letter: "C", label: "Champion" },
+  { letter: "C", label: "Competition" },
+];
+
+const QUESTIONS = [
+  // M — Metrics (2 questions)
+  {
+    index: 0,
+    letter: "M",
+    tag: "M — Metrics",
+    q: "What are you trying to understand when you explore the Metrics of a deal?",
+    options: [
+      "The prospect's preferred technical features",
+      "The quantifiable business outcomes the prospect expects (ROI, cost reduction, time savings…)",
+      "The number of users who will use the solution",
+      "The renewal date of the current contract",
+    ],
+    correct: 1,
+    feedback: "Metrics define the expected measurable value. Without them, you can't justify the ROI or defend your price to the budget holder.",
+  },
+  {
+    index: 0,
+    letter: "M",
+    tag: "M — Metrics",
+    q: "A prospect tells you \"Sentry would save us time.\" How do you qualify the Metrics correctly?",
+    options: [
+      "You accept the answer, the prospect knows what they need",
+      "You ask: \"How much time per week are you currently losing on this problem?\"",
+      "You directly propose a demo to show the features",
+      "You send a similar customer case study",
+    ],
+    correct: 1,
+    feedback: "Good qualification of Metrics turns vague perceptions into actionable numbers. \"Time\" becomes \"8h/week × 20 devs = 160h lost.\"",
+  },
+
+  // E — Economic Buyer (2 questions)
+  {
+    index: 1,
+    letter: "E",
+    tag: "E — Economic Buyer",
+    q: "What is the definition of the Economic Buyer in MEDDPICC?",
+    options: [
+      "The technical contact who evaluates the solution day-to-day",
+      "The person who has final authority over the budget and the purchase decision",
+      "The company's CFO, always",
+      "The entire executive committee",
+    ],
+    correct: 1,
+    feedback: "The Economic Buyer is the person who can say YES or NO independently of others. It's not necessarily the CFO — it could be a VP of Engineering or a CTO depending on the organization.",
+  },
+  {
+    index: 1,
+    letter: "E",
+    tag: "E — Economic Buyer",
+    q: "You haven't yet gained access to the Economic Buyer. What is the best approach?",
+    options: [
+      "Wait for your champion to brief them on your behalf",
+      "Skip the step, your champion has enough influence",
+      "Ask your champion to introduce you or set up a joint meeting",
+      "Send a cold email directly to the Economic Buyer",
+    ],
+    correct: 2,
+    feedback: "Going through your champion is the royal road: they position the meeting as strategic and reduce the risk of catching the Economic Buyer off guard with cold outreach.",
+  },
+
+  // D — Decision Criteria (2 questions)
+  {
+    index: 2,
+    letter: "D",
+    tag: "D — Decision Criteria",
+    q: "What do the Decision Criteria cover in MEDDPICC?",
+    options: [
+      "Only the technical criteria (integrations, security, performance)",
+      "The formal and informal criteria used to evaluate and select a solution",
+      "The maximum authorized budget",
+      "The list of competitors in the running",
+    ],
+    correct: 1,
+    feedback: "Decision Criteria include the technical, business, relational, and sometimes political. Identifying informal criteria (e.g. \"the CEO trusts X vendor\") is often just as crucial as the formal criteria.",
+  },
+  {
+    index: 2,
+    letter: "D",
+    tag: "D — Decision Criteria",
+    q: "Your champion tells you the technical team must validate the solution. What question do you ask next?",
+    options: [
+      "\"What is your current tech stack?\"",
+      "\"What exactly are your validation criteria, and how can I help you prepare for them?\"",
+      "\"When can we schedule the technical demo?\"",
+      "\"Have you already evaluated a competitor?\"",
+    ],
+    correct: 1,
+    feedback: "Understanding the validation criteria lets you tailor your demo and assets, and anticipate objections before they come up in the meeting.",
+  },
+
+  // D — Decision Process (2 questions)
+  {
+    index: 3,
+    letter: "D",
+    tag: "D — Decision Process",
+    q: "What is the difference between Decision Criteria and Decision Process?",
+    options: [
+      "There is none, they are two ways of saying the same thing",
+      "The Criteria are the conditions for choosing; the Process is the path and the steps to reach the decision",
+      "The Criteria concern the technical side, the Process concerns the budget",
+      "The Process is internal (Legal, Finance), the Criteria are external (market)",
+    ],
+    correct: 1,
+    feedback: "Criteria = \"What\" (what they want). Process = \"How\" (steps, timelines, validations, who approves what). Both are essential to drive your deal.",
+  },
+  {
+    index: 3,
+    letter: "D",
+    tag: "D — Decision Process",
+    q: "A deal seems to be progressing but you have no visibility into the prospect's internal timeline. What do you do?",
+    options: [
+      "You wait for them to come back to you with a date",
+      "You create artificial urgency with a time-limited offer",
+      "You ask: \"What are the next steps on your side, and who needs to sign off before the final decision?\"",
+      "You escalate to your manager",
+    ],
+    correct: 2,
+    feedback: "Mapping the Decision Process gives you control of the timeline. Without it, you're at the mercy of the prospect's timing instead of co-piloting the deal.",
+  },
+
+  // P — Paper Process (2 questions)
+  {
+    index: 4,
+    letter: "P",
+    tag: "P — Paper Process",
+    q: "Why is the Paper Process often the \"deal killer\" at the end of the sales cycle?",
+    options: [
+      "Because Legal teams always ask for price reductions",
+      "Because unforeseen steps (security, compliance, Legal, procurement) can delay or block the signature",
+      "Because Sentry contracts are too complex",
+      "Because the Economic Buyer changes their mind at the last minute",
+    ],
+    correct: 1,
+    feedback: "Security reviews, procurement processes, GDPR approvals, or contract negotiations can add weeks to a deal you thought was \"closed.\" Anticipating from the start is essential.",
+  },
+  {
+    index: 4,
+    letter: "P",
+    tag: "P — Paper Process",
+    q: "At what point in the sales cycle should you address the Paper Process?",
+    options: [
+      "Only when sending the contract",
+      "As early as possible — right from qualification — to avoid surprises at the end of the deal",
+      "After receiving a verbal agreement from the Economic Buyer",
+      "Only if the deal exceeds €50,000",
+    ],
+    correct: 1,
+    feedback: "The earlier you map the Paper Process, the sooner you can align resources (Legal, Security, Finance) and factor those delays into your forecast.",
+  },
+
+  // I — Identify Pain (2 questions)
+  {
+    index: 5,
+    letter: "I",
+    tag: "I — Identify Pain",
+    q: "What is the difference between an \"implicit\" pain and an \"explicit\" pain in MEDDPICC?",
+    options: [
+      "Implicit pain is internal to the tech team; explicit pain comes from management",
+      "Implicit pain is sensed but not verbalized; explicit pain is acknowledged and clearly expressed by the prospect",
+      "There is no difference, all pain counts the same",
+      "Implicit pain concerns costs, explicit pain concerns productivity",
+    ],
+    correct: 1,
+    feedback: "Turning an implicit pain into an explicit one is one of the most powerful selling moves. When the prospect verbalizes the problem themselves, they commit to it — and that creates urgency naturally.",
+  },
+  {
+    index: 5,
+    letter: "I",
+    tag: "I — Identify Pain",
+    q: "A prospect says \"It's not a top priority this year.\" What does that often reveal?",
+    options: [
+      "The deal is dead, move on to something else",
+      "The pain isn't significant enough or sufficiently connected to a strategic business issue",
+      "The Economic Buyer isn't involved yet",
+      "You need to lower the price",
+    ],
+    correct: 1,
+    feedback: "If the pain isn't a priority, it's often because you haven't yet linked the problem to a critical issue: reducing downtime, compliance, cost of technical debt, impact on revenue…",
+  },
+
+  // C — Champion (2 questions)
+  {
+    index: 6,
+    letter: "C",
+    tag: "C — Champion",
+    q: "What distinguishes a true Champion from a mere \"fan\" of your solution?",
+    options: [
+      "The Champion has a senior title (VP or C-Level)",
+      "The Champion has internal credibility, a personal interest in the project's success, and acts to help you move forward",
+      "The Champion always replies quickly to your emails",
+      "The Champion has already used your product at a previous company",
+    ],
+    correct: 1,
+    feedback: "A Champion tests, reframes objections internally, and \"sells\" for you when you're not in the room. Without that combination of credibility + motivation + action, it's a fan, not a Champion.",
+  },
+  {
+    index: 6,
+    letter: "C",
+    tag: "C — Champion",
+    q: "How do you test whether your Champion is truly a Champion?",
+    options: [
+      "You ask them directly whether they'll advocate for your solution",
+      "You ask them to do something concrete: share a document internally, set up a meeting, provide confidential info about the process",
+      "You send them a LinkedIn invitation",
+      "You give them a tour of your offices",
+    ],
+    correct: 1,
+    feedback: "True Champions take action. Ask them to do one small concrete thing: if they do it, you have a Champion. If not, you have a friendly contact — but that's not enough to close.",
+  },
+
+  // C — Competition (2 questions)
+  {
+    index: 7,
+    letter: "C",
+    tag: "C — Competition",
+    q: "Why is it crucial to understand the Competition right from qualification?",
+    options: [
+      "To criticize competitors directly in the meeting",
+      "To tailor your positioning, anticipate objections, and understand who you're really up against",
+      "To inform your Product team of missing features",
+      "To prepare a discount if the prospect is negotiating with a cheaper competitor",
+    ],
+    correct: 1,
+    feedback: "Knowing the competition lets you highlight your differentiators at the right moment, without being on the defensive. Competitive selling is won through positioning, not bashing.",
+  },
+  {
+    index: 7,
+    letter: "C",
+    tag: "C — Competition",
+    q: "A prospect tells you \"we're also evaluating another solution but I can't tell you which one.\" What is your best reaction?",
+    options: [
+      "Insist until you get the competitor's name",
+      "Accept it, and focus on what you can influence: strengthening your differentiator and your champion",
+      "Imply that all your competitors are bad",
+      "Offer a free trial to gain ground quickly",
+    ],
+    correct: 1,
+    feedback: "You can't always learn the competitor's name. But you can always strengthen your own positioning, challenge the decision criteria, and make sure your champion is selling for you behind the scenes.",
+  },
+];
+
+/* ── State ─────────────────────────────────────────────────────── */
+let current = 0;
+let score   = 0;
+let results = []; // {letter, correct} per question
+
+/* ── Build letter strip ────────────────────────────────────────── */
+function buildStrip() {
+  const strip = document.getElementById("letter-strip");
+  strip.innerHTML = "";
+  LETTERS.forEach((l, i) => {
+    const chip = document.createElement("div");
+    chip.className = "letter-chip";
+    chip.id = "chip-" + i;
+    chip.innerHTML = `${l.letter}<span>${l.label.split(" ")[0]}</span>`;
+    strip.appendChild(chip);
+  });
+}
+
+/* ── Render question ───────────────────────────────────────────── */
+function renderQuestion() {
+  const q = QUESTIONS[current];
+  document.getElementById("q-counter").textContent    = `Question ${current + 1} / ${QUESTIONS.length}`;
+  document.getElementById("score-live").textContent   = `Score: ${score}`;
+  document.getElementById("progress-fill").style.width = `${(current / QUESTIONS.length) * 100}%`;
+  document.getElementById("card-tag").textContent     = q.tag;
+  document.getElementById("question-text").textContent = q.q;
+
+  // Highlight current letter chip
+  LETTERS.forEach((_, i) => {
+    const chip = document.getElementById("chip-" + i);
+    chip.classList.remove("active");
+    // Find which letter index this question maps to
+  });
+
+  // Map question to letter index (sequential pairs: 0-1→0, 2-3→1, etc.)
+  const letterIndex = q.index;
+  document.getElementById("chip-" + letterIndex).classList.add("active");
+
+  // Options
+  const container = document.getElementById("options-container");
+  container.innerHTML = "";
+  const labels = ["A", "B", "C", "D"];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.innerHTML = `<span class="opt-letter">${labels[i]}</span>${opt}`;
+    btn.onclick = () => selectAnswer(i);
+    container.appendChild(btn);
+  });
+
+  document.getElementById("feedback").className = "feedback";
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("btn-next").className  = "btn-next";
+}
+
+/* ── Handle answer ─────────────────────────────────────────────── */
+function selectAnswer(chosen) {
+  const q    = QUESTIONS[current];
+  const opts = document.querySelectorAll(".option");
+
+  // Disable all
+  opts.forEach(o => o.disabled = true);
+
+  const isCorrect = chosen === q.correct;
+  if (isCorrect) {
+    opts[chosen].classList.add("correct");
+    score++;
+  } else {
+    opts[chosen].classList.add("wrong");
+    opts[q.correct].classList.add("correct");
+  }
+
+  results.push({ letter: q.letter, letterIndex: q.index, correct: isCorrect });
+
+  // Sentry breadcrumb
+  if (window.Sentry) {
+    Sentry.addBreadcrumb({
+      category: "quiz",
+      message: `Q${current + 1}: ${isCorrect ? "correct" : "wrong"}`,
+      level: "info",
+      data: { question: q.q, chosen, correct: q.correct },
+    });
+  }
+
+  const fb = document.getElementById("feedback");
+  fb.className = `feedback show ${isCorrect ? "correct-fb" : "wrong-fb"}`;
+  fb.innerHTML = `<strong>${isCorrect ? "✓ Correct!" : "✗ Not quite…"}</strong><br/>${q.feedback}`;
+
+  document.getElementById("score-live").textContent = `Score: ${score}`;
+  document.getElementById("btn-next").className = "btn-next show";
+  document.getElementById("btn-next").textContent =
+    current + 1 < QUESTIONS.length ? "Next question →" : "See the results →";
+}
+
+/* ── Next ──────────────────────────────────────────────────────── */
+function nextQuestion() {
+  // Mark chip done
+  const q = QUESTIONS[current];
+  const nextQ = QUESTIONS[current + 1];
+  if (!nextQ || nextQ.index !== q.index) {
+    const chip = document.getElementById("chip-" + q.index);
+    chip.classList.remove("active");
+    chip.classList.add("done");
+  }
+
+  current++;
+  if (current >= QUESTIONS.length) {
+    showScore();
+  } else {
+    renderQuestion();
+  }
+}
+
+/* ── Score screen ──────────────────────────────────────────────── */
+function showScore() {
+  document.getElementById("quiz-screen").style.display  = "none";
+  document.getElementById("score-screen").style.display = "block";
+
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  document.getElementById("score-circle").style.setProperty("--pct", pct);
+  document.getElementById("score-number").textContent = pct + "%";
+
+  let title, subtitle;
+  if (pct >= 90) { title = "MEDDPICC Expert 🏆"; subtitle = "Impressive! You've mastered the method end to end."; }
+  else if (pct >= 70) { title = "Solid level 💪"; subtitle = "A few points to refine, but the foundation is strong."; }
+  else if (pct >= 50) { title = "Making progress 📈"; subtitle = "Keep practicing, you're on the right track."; }
+  else { title = "Needs work 📚"; subtitle = "Review the concepts and try again — you'll get there!"; }
+
+  document.getElementById("score-title").textContent   = title;
+  document.getElementById("score-subtitle").textContent = `${score} / ${QUESTIONS.length} correct — ${subtitle}`;
+
+  // Breakdown per letter
+  const bd = document.getElementById("breakdown");
+  const byLetter = {};
+  results.forEach(r => {
+    if (!byLetter[r.letter + r.letterIndex]) byLetter[r.letter + r.letterIndex] = { letter: r.letter, label: LETTERS[r.letterIndex].label, items: [] };
+    byLetter[r.letter + r.letterIndex].items.push(r.correct);
+  });
+
+  bd.innerHTML = `<h3>Breakdown by criterion</h3>`;
+  Object.values(byLetter).forEach(item => {
+    const dots = item.items.map(c => `<div class="dot ${c ? "correct" : "wrong"}"></div>`).join("");
+    bd.innerHTML += `
+      <div class="breakdown-row">
+        <div class="breakdown-letter">${item.letter}</div>
+        <div class="breakdown-label">${item.label}</div>
+        <div class="breakdown-dots">${dots}</div>
+      </div>`;
+  });
+
+  // Sentry event
+  if (window.Sentry) {
+    Sentry.captureMessage(`Quiz completed: ${pct}% (${score}/${QUESTIONS.length})`, "info");
+  }
+}
+
+/* ── Start / restart ───────────────────────────────────────────── */
+function startQuiz() {
+  current = 0; score = 0; results = [];
+  document.getElementById("start-screen").style.display = "none";
+  document.getElementById("quiz-screen").style.display  = "block";
+  buildStrip();
+  renderQuestion();
+
+  if (window.Sentry) {
+    Sentry.addBreadcrumb({ category: "quiz", message: "Quiz started", level: "info" });
+  }
+}
+
+function restart() {
+  document.getElementById("score-screen").style.display = "none";
+  startQuiz();
+}
+</script>
+</body>
+</html>
